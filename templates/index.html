@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Obra IA</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial;
+            background-color: #eef2f7;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 22px;
+            position: relative;
+        }
+
+        .logout {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+
+        .total {
+            background: #27ae60;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #34495e;
+            color: white;
+            padding: 10px;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background: #f1f1f1;
+        }
+
+        .btn {
+            padding: 6px 10px;
+            text-decoration: none;
+            border-radius: 5px;
+            color: white;
+            font-size: 13px;
+        }
+
+        .editar {
+            background: orange;
+        }
+
+        .excluir {
+            background: red;
+        }
+
+        .acoes {
+            display: flex;
+            gap: 5px;
+        }
+
+        /* NOVO: CARD DO GRÁFICO */
+        .grafico-card {
+            margin-top: 40px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .grafico-container {
+            max-width: 600px;
+            margin: auto;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="header">
+    🏗️ Sistema de Gestão de Obras
+    <a class="logout" href="/logout">Sair</a>
+</div>
+
+<div class="container">
+
+    <h2>➕ Nova Obra</h2>
+    <a href="/exportar" style="
+    display:inline-block;
+    margin-bottom:15px;
+    background:#27ae60;
+    color:white;
+    padding:10px;
+    border-radius:6px;
+    text-decoration:none;
+">
+    📁 Exportar Excel
+</a>
+
+    <div class="total">
+        💰 Total: 
+        R$ {{ "{:,.2f}".format(total).replace(",", "X").replace(".", ",").replace("X", ".") }}
+    </div>
+
+    <form method="POST">
+        <input type="text" name="obra" placeholder="Nome da obra" required>
+        <input type="text" name="cliente" placeholder="Cliente" required>
+        <input type="text" name="valor" placeholder="Ex: 30.000,00" required>
+        <button type="submit">Salvar</button>
+    </form>
+
+    <h2>📋 Obras cadastradas</h2>
+
+    <table>
+        <tr>
+            <th>Obra</th>
+            <th>Cliente</th>
+            <th>Valor</th>
+            <th>Ações</th>
+        </tr>
+
+        {% for obra in obras %}
+        <tr>
+            <td>{{ obra['obra'] }}</td>
+            <td>{{ obra['cliente'] }}</td>
+            <td>
+                R$ {{ "{:,.2f}".format(obra['valor']).replace(",", "X").replace(".", ",").replace("X", ".") }}
+            </td>
+            <td class="acoes">
+                <a class="btn editar" href="/editar/{{ obra['id'] }}">Editar</a>
+                <a class="btn excluir" href="/excluir/{{ obra['id'] }}">Excluir</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <!-- 📊 DASHBOARD (GRÁFICO MODERNO) -->
+    <div class="grafico-card">
+        <h3>📊 Análise de Obras</h3>
+
+        <div class="grafico-container">
+            <canvas id="grafico"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const labels = {{ nomes | default([]) | tojson }};
+    const valores = {{ valores | default([]) | tojson }};
+
+    const ctx = document.getElementById('grafico');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: valores,
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

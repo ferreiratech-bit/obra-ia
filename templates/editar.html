@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Editar Obra</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #f4f6f8;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: orange;
+            color: white;
+            border: none;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>✏️ Editar Obra</h1>
+
+    <form method="POST">
+        <input type="text" name="obra" value="{{ obra['obra'] }}" required>
+        <input type="text" name="cliente" value="{{ obra['cliente'] }}" required>
+        <input type="text" name="valor" value="{{ obra['valor'] }}" required>
+        <button type="submit">Salvar Alterações</button>
+    </form>
+
+</div>
+
+</body>
+</html>
